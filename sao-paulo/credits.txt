@@ -1,0 +1,12 @@
+São Paulo · Synthetic Reality
+
+Map data © OpenStreetMap contributors. OSM data obtained through the OpenStreetMap API on 2026-12-13 for the area around Tower Bridge Corporate, São Paulo, Brazil.
+https://www.openstreetmap.org/copyright
+
+The derived geographic database (scene.json) is available under the Open Database License 1.0 (ODbL): https://opendatacommons.org/licenses/odbl/1-0/ .
+
+Office location: Tower Bridge Corporate, Avenida Jornalista Roberto Marinho, 85, Cidade Monções, São Paulo - SP. Address references: https://www.docusign.com/legal/terms-and-conditions/msa/br and https://www.docusign.com/pt-br/quem-somos/contato .
+
+Tower Bridge Corporate is represented with an estimated height of 95 m from its mapped 24 levels. Other unmapped heights are estimates. Terrain and façades are illustrative.
+
+This community visualization is not an official DocuSign product or website.

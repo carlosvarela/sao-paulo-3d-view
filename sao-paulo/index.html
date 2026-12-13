@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101b2a" />
+    <meta name="description" content="Explore em 3D o entorno do escritório da DocuSign na região da Berrini, em São Paulo." />
+    <title>São Paulo · Synthetic Reality</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { margin: 0; overflow: hidden; background: #101b2a; color: #f4f7fb; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+      canvas:active { cursor: grabbing; }
+      .hud { position: fixed; inset: 0; pointer-events: none; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(16px, 3vw, 42px); background: linear-gradient(110deg, #0a1423bb 0%, #0a142336 45%, transparent 75%), linear-gradient(0deg, #0a1423c9, transparent 35%); }
+      header { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
+      .brand { display:flex; align-items:center; gap:13px; }
+      .mark { width:34px; height:34px; border:1px solid #8ac6ff99; border-radius:50%; display:grid; place-items:center; color:#8ac6ff; font-size:12px; letter-spacing:-.08em; }
+      h1 { font-size:clamp(27px,4vw,52px); line-height:.95; letter-spacing:-.065em; margin:0; font-weight:640; }
+      .eyebrow { color:#a8c5df; text-transform:uppercase; letter-spacing:.18em; font-size:10px; margin:0 0 8px; }
+      .subhead { color:#b7c7d7; font-size:12px; margin-top:8px; }
+      .topnote { color:#c3d0dc; font-size:11px; border-top:1px solid #8ab5d54d; padding-top:10px; letter-spacing:.03em; }
+      .office-card { align-self:center; justify-self:start; pointer-events:auto; width:min(330px,calc(100vw - 32px)); margin-top:20px; padding:19px 20px 18px; border-left:2px solid #63b5f5; background:linear-gradient(90deg,#101b2ae8,#101b2a91); backdrop-filter:blur(8px); }
+      .office-card .eyebrow { color:#78c1ff; margin-bottom:10px; }
+      .office-card h2 { font-size:19px; line-height:1.18; letter-spacing:-.035em; font-weight:580; margin:0 0 8px; }
+      .office-card p { font-size:12px; line-height:1.55; color:#c3ced9; margin:0; }
+      .office-card .pin { display:inline-flex; gap:7px; align-items:center; margin-top:14px; color:#eaf4ff; font-size:11px; text-decoration:none; border-bottom:1px solid #6e9fc477; padding-bottom:3px; }
+      footer { display:flex; justify-content:space-between; align-items:end; gap:16px; flex-wrap:wrap; }
+      .controls { pointer-events:auto; display:flex; flex-wrap:wrap; gap:8px; }
+      button, select { color:#eff6fc; background:#101b2ae8; border:1px solid #c5d9ea55; border-radius:3px; min-height:42px; padding:0 13px; font:inherit; font-size:12px; backdrop-filter:blur(9px); }
+      button, select { cursor:pointer; }
+      button:hover, select:hover { border-color:#7bc5ff; }
+      button:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid #8acbff; outline-offset:3px; }
+      .credit { color:#bac8d4; font-size:10px; text-align:right; line-height:1.5; }
+      .credit a { color:#dcecff; pointer-events:auto; }
+      .hint { position:absolute; left:50%; bottom:94px; transform:translateX(-50%); color:#c6d2df; font-size:10px; letter-spacing:.06em; text-align:center; white-space:nowrap; }
+      #status { position:fixed; inset:auto 16px 50% auto; transform:translateY(50%); max-width:300px; background:#101b2a; padding:15px 18px; font-size:13px; border:1px solid #6b89a155; }
+      @media(max-width:680px) { .topnote { max-width:125px; text-align:right; line-height:1.5; } .office-card { align-self:center; margin-top:5px; padding:15px 16px; width:260px; } .office-card h2 { font-size:17px; } .hint { bottom:112px; width:90%; white-space:normal; } footer { align-items:center; justify-content:center; } .credit { width:100%; text-align:center; } }
+      @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; } }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="Cena tridimensional do bairro da Berrini, em São Paulo"></canvas>
+    <div class="hud">
+      <header>
+        <div class="brand"><div class="mark" aria-hidden="true">SP</div><div><p class="eyebrow">Berrini · Cidade Monções</p><h1>São Paulo</h1><div class="subhead">Uma cidade em camadas</div></div></div>
+        <div class="topnote">23°36′42″S<br>46°41′49″O</div>
+      </header>
+      <section class="office-card" aria-label="Escritório da DocuSign">
+        <p class="eyebrow">Ponto de referência</p>
+        <h2>DocuSign<br>Tower Bridge Corporate</h2>
+        <p>Av. Jornalista Roberto Marinho, 85 · 2º andar, cj. 21<br>Cidade Monções · São Paulo — SP</p>
+        <a class="pin" href="https://www.openstreetmap.org/?mlat=-23.6115854&mlon=-46.6969299#map=17/-23.6115854/-46.6969299" target="_blank" rel="noopener">↗ Abrir localização no mapa</a>
+      </section>
+      <div class="hint">Arraste para orbitar · role para aproximar · espaço para pausar</div>
+      <footer>
+        <nav class="controls" aria-label="Controles da visualização">
+          <button id="play" type="button">Pausar</button>
+          <select id="view" aria-label="Escolher ponto de vista">
+            <option value="office">Torre Bridge</option>
+            <option value="berrini">Eixo Berrini</option>
+            <option value="river">Rio Pinheiros</option>
+            <option value="bridge">Ponte Estaiada</option>
+          </select>
+          <button id="night" type="button" aria-pressed="false">Ver noite</button>
+        </nav>
+        <div class="credit">Dados cartográficos © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contribuidores do OpenStreetMap</a><br>Alturas sem etiqueta são estimativas · ODbL 1.0</div>
+      </footer>
+    </div>
+    <div id="status" role="status">Carregando a cidade…</div>
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>
