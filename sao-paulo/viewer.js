@@ -5,7 +5,6 @@ const play = document.querySelector("#play");
 const nightButton = document.querySelector("#night");
 const viewSelect = document.querySelector("#view");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const officePoint = [-23.6115854, -46.6969299];
 const presets = {
   office: [0, 0, 850, -0.72],
   berrini: [650, 100, 1250, -0.48],
@@ -66,6 +65,80 @@ function path(points, color, width, scale, cx, cy) {
   ctx.stroke();
 }
 
+function mixColor(color, amount, warm = 0) {
+  const lift = Math.max(0, amount - 1) * 34;
+  const factor = Math.min(1, amount);
+  return `rgb(${Math.round(color[0] * factor + lift + warm)} ${Math.round(color[1] * factor + lift * .56 + warm * .68)} ${Math.round(color[2] * factor + lift * .3)})`;
+}
+
+function buildingSeed(building) {
+  const point = building.p[0];
+  const value = Math.sin(point[0] * 12.9898 + point[1] * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function wallPoint(bottomA, bottomB, topA, topB, along, up) {
+  const bx = bottomA[0] + (bottomB[0] - bottomA[0]) * along;
+  const by = bottomA[1] + (bottomB[1] - bottomA[1]) * along;
+  const tx = topA[0] + (topB[0] - topA[0]) * along;
+  const ty = topA[1] + (topB[1] - topA[1]) * along;
+  return [bx + (tx - bx) * up, by + (ty - by) * up];
+}
+
+function drawFacadeGrid(building, a, b, baseA, baseB, topA, topB, scale, night, seed, edgeIndex) {
+  const width = Math.hypot(baseB[0] - baseA[0], baseB[1] - baseA[1]);
+  const height = (Math.hypot(topA[0] - baseA[0], topA[1] - baseA[1]) + Math.hypot(topB[0] - baseB[0], topB[1] - baseB[1])) * .5;
+  if (width < 15 || height < 12 || building.h < 22) return;
+  const bays = clamp(Math.round(width / 10), 1, 24);
+  const floors = building.name === "Tower Bridge Corporate" ? 24 : clamp(Math.round(building.h / 3.4), 2, 36);
+
+  ctx.beginPath();
+  for (let floor = 1; floor < floors; floor++) {
+    const y = floor / floors;
+    ctx.moveTo(...wallPoint(baseA, baseB, topA, topB, .035, y));
+    ctx.lineTo(...wallPoint(baseA, baseB, topA, topB, .965, y));
+  }
+  for (let bay = 1; bay < bays; bay++) {
+    const x = bay / bays;
+    ctx.moveTo(...wallPoint(baseA, baseB, topA, topB, x, .035));
+    ctx.lineTo(...wallPoint(baseA, baseB, topA, topB, x, .965));
+  }
+  ctx.lineWidth = night ? .55 : .42;
+  ctx.strokeStyle = night ? "rgba(176,203,220,.18)" : "rgba(220,237,237,.28)";
+  ctx.stroke();
+
+  if (!night) {
+    if (building.h > 48 && edgeIndex === 0) {
+      ctx.beginPath();
+      const glint = wallPoint(baseA, baseB, topA, topB, .14 + seed * .22, .08);
+      const glintTop = wallPoint(baseA, baseB, topA, topB, .14 + seed * .22, .92);
+      ctx.moveTo(...glint); ctx.lineTo(...glintTop);
+      ctx.lineWidth = Math.max(.45, Math.min(1.4, width / 80));
+      ctx.strokeStyle = "rgba(204,239,245,.36)";
+      ctx.stroke();
+    }
+    return;
+  }
+
+  ctx.beginPath();
+  for (let floor = 0; floor < floors; floor++) {
+    for (let bay = 0; bay < bays; bay++) {
+      const sample = Math.sin((seed + edgeIndex * 9.1 + floor * 4.7 + bay * 13.3) * 91.7) * 43758.5453;
+      const lit = sample - Math.floor(sample);
+      if (lit < (building.name === "Tower Bridge Corporate" ? .47 : .77)) continue;
+      const left = (bay + .2) / bays, right = (bay + .8) / bays;
+      const bottom = (floor + .17) / floors, top = (floor + .76) / floors;
+      ctx.moveTo(...wallPoint(baseA, baseB, topA, topB, left, bottom));
+      ctx.lineTo(...wallPoint(baseA, baseB, topA, topB, right, bottom));
+      ctx.lineTo(...wallPoint(baseA, baseB, topA, topB, right, top));
+      ctx.lineTo(...wallPoint(baseA, baseB, topA, topB, left, top));
+      ctx.closePath();
+    }
+  }
+  ctx.fillStyle = "rgba(255,205,132,.78)";
+  ctx.fill();
+}
+
 function draw(now = 0) {
   const width = innerWidth, height = innerHeight;
   const scale = Math.min(width / 4800, height / 3900) * (1380 / target[2]);
@@ -98,6 +171,7 @@ function draw(now = 0) {
     return { ...building, depth: average };
   }).sort((a, b) => a.depth - b.depth);
   const camera = [Math.sin(yaw), Math.cos(yaw)];
+  const sun = [-.78, -.62];
   let office = null;
   for (const building of buildings) {
     const pts = building.p;
@@ -105,6 +179,7 @@ function draw(now = 0) {
     const roof = pts.map(([x, z]) => project(x, z, building.h, scale, cx, cy));
     const base = pts.map(([x, z]) => project(x, z, 0, scale, cx, cy));
     const isOffice = building.name === "Tower Bridge Corporate";
+    const seed = buildingSeed(building);
     if (isOffice) office = { roof, building };
     // Only the two camera-facing edges receive walls, which keeps dense blocks legible.
     let signed = 0;
@@ -113,15 +188,27 @@ function draw(now = 0) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
       const dx = b[0] - a[0], dz = b[1] - a[1];
       const outward = signed >= 0 ? [dz, -dx] : [-dz, dx];
-      if (outward[0] * camera[0] + outward[1] * camera[1] < 0) continue;
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = outward[0] / length, nz = outward[1] / length;
+      const cameraFace = nx * camera[0] + nz * camera[1];
+      if (cameraFace < 0) continue;
       const face = [base[i], base[(i + 1) % pts.length], roof[(i + 1) % pts.length], roof[i]];
-      const shade = clamp(.5 + (outward[0] * camera[0] + outward[1] * camera[1]) / Math.hypot(dx, dz) * .28, .25, .8);
-      const tint = isOffice ? (night ? [57, 137, 180] : [55, 142, 180]) : (night ? [45, 57, 72] : [105, 116, 117]);
-      const glow = night && !isOffice && building.h > 24;
-      const color = glow ? `rgb(${Math.round(tint[0] + 38)} ${Math.round(tint[1] + 23)} ${Math.round(tint[2] + 6)})` : `rgb(${Math.round(tint[0] * shade)} ${Math.round(tint[1] * shade)} ${Math.round(tint[2] * shade)})`;
-      polygon(face, color, isOffice ? "#7bd2ff88" : null, isOffice ? .65 : 0);
+      const sunFace = Math.max(0, nx * sun[0] + nz * sun[1]);
+      const baseTone = isOffice
+        ? (night ? [25, 69, 91] : [43, 105, 126])
+        : building.h > 46
+          ? (night ? [26, 39, 56] : [68 + seed * 14, 100 + seed * 16, 115 + seed * 14])
+          : (night ? [34, 40, 49] : [103 + seed * 18, 99 + seed * 14, 87 + seed * 16]);
+      const illumination = night ? .94 + sunFace * .04 : .43 + sunFace * .48 + cameraFace * .09;
+      const warm = !night && sunFace > .28 ? sunFace * 10 : 0;
+      const gradient = ctx.createLinearGradient((face[0][0] + face[1][0]) * .5, (face[0][1] + face[1][1]) * .5, (face[3][0] + face[2][0]) * .5, (face[3][1] + face[2][1]) * .5);
+      gradient.addColorStop(0, mixColor(baseTone, illumination * .74, warm * .65));
+      gradient.addColorStop(.55, mixColor(baseTone, illumination, warm));
+      gradient.addColorStop(1, mixColor(baseTone, illumination * .92 + sunFace * .14, warm * .8));
+      polygon(face, gradient, isOffice ? "#7bd2ff99" : null, isOffice ? .7 : 0);
+      drawFacadeGrid(building, a, b, base[i], base[(i + 1) % pts.length], roof[i], roof[(i + 1) % pts.length], scale, night, seed, i);
     }
-    const roofColor = isOffice ? (night ? "#67bce2" : "#8ed7ee") : night ? "#6a7781" : "#b4b2a4";
+    const roofColor = isOffice ? (night ? "#3c91b2" : "#9ed9e8") : night ? "#54606c" : building.h > 46 ? "#9da9a6" : "#c0b7a3";
     polygon(roof, roofColor, isOffice ? "#c1f0ff" : "#ffffff20", isOffice ? .9 : .35);
   }
   if (office) {
