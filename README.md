@@ -1,6 +1,6 @@
 # São Paulo 3D View
 
-Uma cena 3D interativa da região da Berrini, em São Paulo, com o escritório da DocuSign no Tower Bridge Corporate em destaque. O projeto é uma edição localizada inspirada em [Perth · Synthetic Reality](https://github.com/elcronos/perth-synthetic-reality).
+Uma edição localizada de **Perth · Synthetic Reality**. A cena interativa acompanha o entorno da Berrini e destaca o Tower Bridge Corporate, endereço brasileiro da Docusign.
 
 ## Abrir a cena
 
@@ -14,7 +14,7 @@ Abra <http://127.0.0.1:8080/>. Arraste a cena para orbitar, use a roda do mouse 
 
 ## Localização e dados
 
-O ponto central é o Tower Bridge Corporate, na Avenida Jornalista Roberto Marinho, 85, Cidade Monções, São Paulo. A DocuSign identifica esse endereço em seus [termos de serviço no Brasil](https://www.docusign.com/legal/terms-and-conditions/msa/br) e em sua [página brasileira de contato](https://www.docusign.com/pt-br/quem-somos/contato). A posição usada para a cena é -23.6115854, -46.6969299.
+O ponto central é o Tower Bridge Corporate, na Avenida Jornalista Roberto Marinho, 85, Cidade Monções, São Paulo. A Docusign identifica esse endereço em seus [termos de serviço no Brasil](https://www.docusign.com/legal/terms-and-conditions/msa/br) e em sua [página brasileira de contato](https://www.docusign.com/pt-br/quem-somos/contato). A posição usada para a cena é -23.6115854, -46.6969299.
 
 `scene.json` foi derivado de um recorte da API do OpenStreetMap obtido em 13 de dezembro de 2026. Ele contém contornos de edifícios, vias, áreas verdes e água. Consulte `credits.txt` para atribuição e licença. As alturas mapeadas são usadas quando existem; edifícios sem altura recebem uma estimativa por pavimentos ou uma altura visual padrão. O Tower Bridge Corporate tem 24 pavimentos mapeados; a cena usa 95 m como estimativa visual. O terreno é plano e as fachadas são representações volumétricas, não modelos arquitetônicos verificados.
 
@@ -27,4 +27,4 @@ python3 build_scene.py /tmp/sao-paulo.osm
 
 A base derivada é disponibilizada sob ODbL 1.0. Mantenha a atribuição do OpenStreetMap e os avisos de `credits.txt` em cópias públicas.
 
-Esta é uma visualização comunitária e não é um site oficial da DocuSign.
+Esta é uma visualização comunitária e não é um site oficial da Docusign.
