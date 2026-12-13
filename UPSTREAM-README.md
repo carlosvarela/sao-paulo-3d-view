@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong><a href="https://elcronos.github.io/perth-synthetic-reality/">Explore Perth in 3D</a></strong> &nbsp;·&nbsp;
-  <strong><a href="sao-paulo/">Explore São Paulo · DocuSign Berrini</a></strong> &nbsp;·&nbsp;
+  <strong><a href="sao-paulo/">Explore São Paulo · Docusign Berrini</a></strong> &nbsp;·&nbsp;
   <a href="https://github.com/elcronos/perth-synthetic-reality/releases/download/v1.0.0/perth-reveal-4k.mp4">Download the 4K film</a> &nbsp;·&nbsp;
   <a href="docs/ORIGINAL-PROMPT.md">Read my original prompt</a> &nbsp;·&nbsp;
   <a href="#run-it-yourself">Run it yourself</a>
@@ -14,7 +14,7 @@
 
 ## São Paulo edition
 
-The localized companion scene is available in [Português do Brasil](sao-paulo/README.md). It maps the Berrini area around DocuSign’s Tower Bridge Corporate office using OpenStreetMap building outlines, roads and green spaces.
+The localized companion scene is available in [Português do Brasil](sao-paulo/README.md). It maps the Berrini area around Docusign’s Tower Bridge Corporate office using OpenStreetMap building outlines, roads and green spaces.
 
 ![A ferry crosses the Swan River towards the camera, with the double arches of Elizabeth Quay Bridge and the Perth skyline behind it](docs/images/swan.jpg)
 
